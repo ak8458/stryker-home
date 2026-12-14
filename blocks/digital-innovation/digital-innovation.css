@@ -1,0 +1,160 @@
+main > .section > .digital-innovation-wrapper {
+  max-width: none;
+  padding: 0;
+  background: #f0f3f2;
+}
+
+main .digital-innovation {
+  display: grid;
+  max-width: 1280px;
+  margin: auto;
+}
+
+main .digital-innovation-copy {
+  padding: 64px 24px;
+}
+
+main .digital-innovation-copy > p {
+  max-width: 610px;
+  color: #48504d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+main .digital-innovation-media > p {
+  position: absolute;
+  right: 44px;
+  bottom: 90px;
+  left: 44px;
+  margin: 0;
+}
+
+main .digital-innovation-copy > p:first-child {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 7px 10px;
+  background: var(--brand-yellow);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+main .digital-innovation h2 {
+  max-width: 600px;
+  margin: 0;
+  font-size: clamp(36px, 5vw, 48px);
+  line-height: 1.04;
+}
+
+main .digital-innovation h2 sup {
+  font-size: 0.45em;
+  vertical-align: super;
+}
+
+main .digital-innovation-metrics {
+  display: grid;
+  gap: 20px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+main .digital-innovation-metrics li {
+  padding-top: 16px;
+  border-top: 4px solid var(--brand-yellow);
+}
+
+main .digital-innovation-metrics li:nth-child(2) {
+  border-color: var(--brand-purple);
+}
+
+main .digital-innovation-metrics li:nth-child(3) {
+  border-color: var(--brand-teal);
+}
+
+main .digital-innovation-metrics strong {
+  display: block;
+  color: var(--brand-teal);
+  font-family: var(--heading-font-family);
+  font-size: 30px;
+  line-height: 1;
+}
+
+main .digital-innovation-metrics li:nth-child(2) strong {
+  color: var(--brand-purple);
+}
+
+main .digital-innovation-metrics span {
+  display: block;
+  margin-top: 8px;
+  color: #5d6562;
+  font-size: 11px;
+}
+
+main .digital-innovation-media {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  padding: 0 24px 64px;
+}
+
+main .digital-innovation-media picture,
+main .digital-innovation-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+main .digital-innovation-media img {
+  min-height: 360px;
+  object-fit: cover;
+}
+
+main .digital-innovation-media a:any-link {
+  display: block;
+  padding: 15px 20px;
+  background: var(--brand-purple);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+@media (width >= 650px) {
+  main .digital-innovation-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 900px) {
+  main .digital-innovation {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 54px;
+    align-items: stretch;
+    padding: 112px 80px;
+  }
+
+  main .digital-innovation-copy,
+  main .digital-innovation-media {
+    padding: 0;
+  }
+
+  main .digital-innovation-media {
+    min-height: 430px;
+  }
+
+  main .digital-innovation-media img {
+    min-height: 430px;
+  }
+
+  main .digital-innovation-media > p {
+    right: 24px;
+    bottom: 24px;
+    left: 24px;
+  }
+}

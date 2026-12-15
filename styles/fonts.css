@@ -1,5 +1,37 @@
 /* stylelint-disable max-line-length */
 @font-face {
+  font-family: "Futura for Stryker";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/futura-for-stryker-book.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: "Futura for Stryker";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/futura-for-stryker-bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: "Humanist 712 for Stryker";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/humanist712-for-stryker.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: "Humanist 712 for Stryker";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/humanist712-for-stryker-bold.woff2') format('woff2');
+}
+
+@font-face {
   font-family: roboto-condensed;
   font-style: normal;
   font-weight: 700;

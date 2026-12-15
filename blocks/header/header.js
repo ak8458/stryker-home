@@ -95,6 +95,12 @@ export default async function decorate(block) {
   const navMeta = getMetadata('nav');
   const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
   const fragment = await loadFragment(navPath);
+  const customNavigation = fragment?.querySelector('.header-navigation');
+  if (customNavigation) {
+    block.textContent = '';
+    block.append(customNavigation.closest('.header-navigation-wrapper') || customNavigation);
+    return;
+  }
 
   // decorate nav DOM
   block.textContent = '';

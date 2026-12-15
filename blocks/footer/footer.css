@@ -3,7 +3,7 @@ footer {
   font-size: var(--body-font-size-xs);
 }
 
-footer .footer > div {
+footer .footer > div:not(.site-footer-wrapper) {
   margin: auto;
   max-width: 1200px;
   padding: 40px 24px 24px;
@@ -14,7 +14,7 @@ footer .footer p {
 }
 
 @media (width >= 900px) {
-  footer .footer > div {
+  footer .footer > div:not(.site-footer-wrapper) {
     padding: 40px 32px 24px;
   }
 }

@@ -1,20 +1,98 @@
 footer {
-  background-color: var(--light-color);
-  font-size: var(--body-font-size-xs);
+  background-color: var(--footer-background-color);
 }
 
-footer .footer > div:not(.site-footer-wrapper) {
+footer .footer {
+  color: var(--text-color-inverse);
+  font-size: var(--label-font-size);
+  line-height: var(--line-height-170);
+}
+
+footer .footer .footer-inner {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--space-7) var(--space-8);
   margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+  max-width: var(--content-max-width);
+  padding: var(--space-4) var(--space-6) var(--space-8);
 }
 
-footer .footer p {
+footer .footer p,
+footer .footer ul {
   margin: 0;
 }
 
+footer .footer ul {
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer a:any-link {
+  color: inherit;
+  text-transform: uppercase;
+}
+
+footer .footer a:hover,
+footer .footer a:focus-visible {
+  text-decoration: underline;
+}
+
+footer .footer .footer-legal > div,
+footer .footer .footer-legal ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+
+footer .footer .footer-legal {
+  padding-top: var(--space-1);
+}
+
+footer .footer .footer-legal p {
+  font-family: georgia, serif;
+  font-size: var(--font-size-12);
+}
+
+footer .footer .footer-legal li {
+  border-left: var(--border-width-thin) solid currentcolor;
+  padding-left: var(--space-4);
+}
+
+footer .footer .footer-social ul {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  gap: var(--space-1-5);
+  width: fit-content;
+}
+
+footer .footer .footer-social a,
+footer .footer .footer-social picture,
+footer .footer .footer-social img {
+  display: block;
+}
+
+footer .footer .footer-social img {
+  width: var(--space-10);
+  height: var(--space-10);
+  object-fit: contain;
+}
+
+footer .footer .footer-secondary {
+  padding-left: var(--space-3);
+}
+
+footer .footer .footer-secondary ul {
+  display: grid;
+  gap: var(--space-3);
+}
+
 @media (width >= 900px) {
-  footer .footer > div:not(.site-footer-wrapper) {
-    padding: 40px 32px 24px;
+  footer .footer .footer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(max-content, 20%);
+  }
+
+  footer .footer .footer-secondary {
+    grid-column: 1 / -1;
   }
 }

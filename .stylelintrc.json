@@ -1,3 +1,16 @@
 {
-  "extends": ["stylelint-config-standard"]
+  "extends": ["stylelint-config-standard"],
+  "overrides": [
+    {
+      "files": ["blocks/**/*.css"],
+      "rules": {
+        "color-no-hex": true,
+        "color-named": "never",
+        "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla"],
+        "declaration-property-value-disallowed-list": {
+          "/^font(-size)?$/": ["/\\d+(?:\\.\\d+)?(?:px|rem)\\b/"]
+        }
+      }
+    }
+  ]
 }

@@ -1,22 +1,21 @@
-function getPageCount(track, items) {
-  if (!items.length) return 1;
+function getPageOffsets(track, items) {
+  const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
   const itemWidth = items[0].getBoundingClientRect().width;
-  if (!itemWidth) return 1;
+  if (!itemWidth || maxScroll <= 2) return [0];
+
   const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
   const visibleItems = Math.max(1, Math.floor((track.clientWidth + gap + 1) / (itemWidth + gap)));
-  return Math.max(1, Math.ceil(items.length / visibleItems));
+  const firstLeft = items[0].getBoundingClientRect().left;
+  const offsets = [];
+  for (let index = 0; index < items.length; index += visibleItems) {
+    offsets.push(Math.min(items[index].getBoundingClientRect().left - firstLeft, maxScroll));
+  }
+  return offsets;
 }
 
 export default function setupCarousel(block, track) {
   const items = [...track.children];
   if (items.length < 2) return;
-
-  block.setAttribute('role', 'region');
-  block.setAttribute('aria-roledescription', 'carousel');
-  items.forEach((item, index) => {
-    item.setAttribute('aria-roledescription', 'slide');
-    item.setAttribute('aria-label', `${index + 1} of ${items.length}`);
-  });
 
   const controls = document.createElement('nav');
   controls.className = 'carousel-controls';
@@ -29,31 +28,58 @@ export default function setupCarousel(block, track) {
   const dots = document.createElement('ol');
   dots.className = 'carousel-dots';
   dots.setAttribute('aria-label', 'Carousel pages');
+  controls.hidden = true;
+  dots.hidden = true;
   block.append(controls, dots);
 
   const previous = controls.querySelector('.carousel-previous');
   const next = controls.querySelector('.carousel-next');
   let pageCount = 0;
+  let pageOffsets = [0];
   let frame = 0;
 
   const scrollToPage = (index) => {
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const left = pageCount > 1 ? (maxScroll / (pageCount - 1)) * index : 0;
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    track.scrollTo({ left, behavior });
+    track.scrollTo({ left: pageOffsets[index], behavior });
   };
 
-  const getCurrentPage = (maxScroll) => {
-    if (pageCount <= 1 || maxScroll === 0) return 0;
-    return Math.round((track.scrollLeft / maxScroll) * (pageCount - 1));
-  };
+  const getCurrentPage = () => pageOffsets.reduce((closest, offset, index) => (
+    Math.abs(offset - track.scrollLeft) < Math.abs(pageOffsets[closest] - track.scrollLeft)
+      ? index : closest
+  ), 0);
 
   const update = () => {
-    const nextPageCount = getPageCount(track, items);
+    pageOffsets = getPageOffsets(track, items);
+    const nextPageCount = pageOffsets.length;
+    const isCarousel = nextPageCount > 1;
+    block.classList.toggle('is-carousel', isCarousel);
+    controls.hidden = !isCarousel;
+    dots.hidden = !isCarousel;
+
+    if (isCarousel) {
+      block.setAttribute('role', 'region');
+      block.setAttribute('aria-roledescription', 'carousel');
+      block.setAttribute('aria-label', 'Cards');
+    } else {
+      block.removeAttribute('role');
+      block.removeAttribute('aria-roledescription');
+      block.removeAttribute('aria-label');
+      track.scrollLeft = 0;
+    }
+    items.forEach((item, index) => {
+      if (isCarousel) {
+        item.setAttribute('aria-roledescription', 'slide');
+        item.setAttribute('aria-label', `${index + 1} of ${items.length}`);
+      } else {
+        item.removeAttribute('aria-roledescription');
+        item.removeAttribute('aria-label');
+      }
+    });
+
     if (nextPageCount !== pageCount) {
       pageCount = nextPageCount;
       dots.replaceChildren();
-      for (let index = 0; index < pageCount; index += 1) {
+      for (let index = 0; isCarousel && index < pageCount; index += 1) {
         const item = document.createElement('li');
         const button = document.createElement('button');
         button.type = 'button';
@@ -62,11 +88,10 @@ export default function setupCarousel(block, track) {
         item.append(button);
         dots.append(item);
       }
-      block.classList.toggle('is-carousel-single-page', pageCount === 1);
     }
 
     const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const pageIndex = getCurrentPage(maxScroll);
+    const pageIndex = getCurrentPage();
     previous.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft >= maxScroll - 2;
     dots.querySelectorAll('button').forEach((button, index) => {
@@ -76,13 +101,11 @@ export default function setupCarousel(block, track) {
   };
 
   previous.addEventListener('click', () => {
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const current = getCurrentPage(maxScroll);
+    const current = getCurrentPage();
     scrollToPage(Math.max(0, current - 1));
   });
   next.addEventListener('click', () => {
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const current = getCurrentPage(maxScroll);
+    const current = getCurrentPage();
     scrollToPage(Math.min(pageCount - 1, current + 1));
   });
   track.addEventListener('scroll', () => {
@@ -93,6 +116,7 @@ export default function setupCarousel(block, track) {
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(update);
     observer.observe(track);
+    observer.observe(items[0]);
   } else {
     window.addEventListener('resize', update);
   }

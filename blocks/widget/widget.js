@@ -57,6 +57,7 @@ function applyWidgetShell(widget, source, widgetName, searchParams) {
  */
 export default async function decorate(widget) {
   const source = widget.querySelector('a[href]');
+  if (!source) throw new Error('Widget: expected a link to a /widgets/ HTML file.');
   const { pathname, searchParams } = new URL(source.href);
   const { widgetPath, widgetName } = parseWidgetHref(pathname);
 
@@ -64,6 +65,7 @@ export default async function decorate(widget) {
     applyWidgetShell(widget, source, widgetName, searchParams);
 
     const resp = await fetch(widgetUrl(widgetPath, widgetName, 'html'));
+    if (!resp.ok) throw new Error(`Unable to load widget HTML: ${resp.status} ${resp.statusText}`);
     widget.innerHTML = await resp.text();
 
     const cssLoaded = loadCSS(widgetUrl(widgetPath, widgetName, 'css'));

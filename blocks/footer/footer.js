@@ -10,11 +10,19 @@ export default async function decorate(block) {
   const footerMeta = getMetadata('footer');
   const footerPath = footerMeta ? new URL(footerMeta, window.location).pathname : '/footer';
   const fragment = await loadFragment(footerPath);
+  if (!fragment) throw new Error(`Unable to load footer fragment: ${footerPath}`);
 
   // decorate footer DOM
   block.textContent = '';
   const footer = document.createElement('div');
-  while (fragment.firstElementChild) footer.append(fragment.firstElementChild);
+  footer.className = 'footer-inner';
+  [...fragment.children].forEach((section) => {
+    if (!section.textContent.trim() && !section.querySelector('img')) return;
+    if (section.querySelector('img')) section.classList.add('footer-social');
+    else if (!footer.querySelector('.footer-legal')) section.classList.add('footer-legal');
+    else section.classList.add('footer-secondary');
+    footer.append(section);
+  });
 
   block.append(footer);
 }

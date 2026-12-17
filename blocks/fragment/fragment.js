@@ -4,10 +4,7 @@
  * https://www.aem.live/developer/block-collection/fragment
  */
 
-// eslint-disable-next-line import/no-cycle
-import {
-  decorateMain,
-} from '../../scripts/scripts.js';
+import { decorateMain } from '../../scripts/scripts.js';
 
 import {
   loadSections,
@@ -33,6 +30,7 @@ export async function loadFragment(path) {
       };
       resetAttributeBase('img', 'src');
       resetAttributeBase('source', 'srcset');
+      resetAttributeBase('a', 'href');
 
       decorateMain(main);
       await loadSections(main);
@@ -44,9 +42,9 @@ export async function loadFragment(path) {
 
 export default async function decorate(block) {
   const link = block.querySelector('a');
-  const path = link ? link.getAttribute('href') : block.textContent.trim();
+  const path = link ? new URL(link.href).pathname : block.textContent.trim();
   const fragment = await loadFragment(path);
-  if (!fragment) return;
+  if (!fragment) throw new Error(`Unable to load fragment: ${path}`);
 
   const wrapper = block.closest('.fragment-wrapper');
   const section = wrapper.closest('.section');

@@ -11,6 +11,7 @@ import {
   loadCSS,
   buildBlock,
 } from './aem.js';
+import decorateVideos from './media.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
   const innerTT = window.trustedTypes.createPolicy('tt-inner', {
@@ -79,23 +80,15 @@ function buildWidgetAutoBlocks(main) {
  */
 function buildAutoBlocks(main) {
   try {
-    // auto load `*/fragments/*` references
-    const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')].filter((f) => !f.closest('.fragment'));
-    if (fragments.length > 0) {
-      // eslint-disable-next-line import/no-cycle
-      import('../blocks/fragment/fragment.js').then(({ loadFragment }) => {
-        fragments.forEach(async (fragment) => {
-          try {
-            const { pathname } = new URL(fragment.href);
-            const frag = await loadFragment(pathname);
-            fragment.parentElement.replaceWith(...frag.children);
-          } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Fragment loading failed', error);
-          }
-        });
-      });
-    }
+    main.querySelectorAll('a[href*="/fragments/"]').forEach((link) => {
+      if (link.closest('.fragment')) return;
+      const paragraph = link.closest('p');
+      if (!paragraph || paragraph.querySelectorAll('a').length !== 1
+        || paragraph.textContent.trim() !== link.textContent.trim()
+        || paragraph.querySelector('picture, img, video')) return;
+
+      paragraph.replaceWith(buildBlock('fragment', { elems: [link.cloneNode(true)] }));
+    });
     buildWidgetAutoBlocks(main);
   } catch (error) {
     // eslint-disable-next-line no-console
@@ -142,6 +135,24 @@ function decorateButtons(main) {
   });
 }
 
+function decorateSectionIds(main) {
+  main.querySelectorAll(':scope > div > .section-metadata').forEach((metadata) => {
+    [...metadata.children].forEach((row) => {
+      const [key, value] = row.children;
+      if (key?.textContent.trim().toLowerCase() !== 'id') return;
+      const id = value?.textContent.trim().replace(/^#/, '');
+      if (!id || /[\s#]/.test(id)) {
+        // eslint-disable-next-line no-console
+        console.warn('Section metadata: ID must be nonempty and contain no spaces or extra # characters.');
+      } else {
+        metadata.parentElement.id = id;
+      }
+      row.remove();
+    });
+    if (!metadata.children.length) metadata.remove();
+  });
+}
+
 /**
  * Decorates the main element.
  * @param {Element} main The main element
@@ -150,8 +161,10 @@ function decorateButtons(main) {
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
+  decorateSectionIds(main);
   decorateSections(main);
   decorateBlocks(main);
+  decorateVideos(main);
   decorateButtons(main);
 }
 
